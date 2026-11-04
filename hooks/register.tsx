@@ -112,8 +112,9 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('skill.prompt', { skill: [...SHIP_SKILLS] }, async ($, e, next) => {
-    await update($, skill, () => e.skill)
+  // Bundled in this mod, the skills may arrive namespaced (ship:deploy-sppkg).
+  on('skill.prompt', { skill: [...SHIP_SKILLS, ...SHIP_SKILLS.map(s => `ship:${s}`)] }, async ($, e, next) => {
+    await update($, skill, () => e.skill.replace(/^ship:/, ''))
 
     return next(e)
   })
