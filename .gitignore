@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+*.bak-ship*
+.claude-plugin/types/
+scripts/.local/
+__pycache__/

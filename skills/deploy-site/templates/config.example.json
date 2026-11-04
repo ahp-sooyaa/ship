@@ -1,0 +1,24 @@
+{
+  "environments": {
+    "staging": {
+      "protocol": "ftp",
+      "host": "FTP_HOST_PLACEHOLDER",
+      "port": 21,
+      "user": "FTP_USER_PLACEHOLDER",
+      "keychainService": "deploy-PROJECT-staging",
+      "remoteRoot": "/REMOTE_PATH_PLACEHOLDER/wp-content",
+      "ftps": "auto"
+    },
+    "production": {
+      "protocol": "sftp",
+      "auth": "key",
+      "host": "SSH_HOST_ALIAS_PLACEHOLDER",
+      "remoteRoot": "/REMOTE_PATH_PLACEHOLDER/wp-content"
+    }
+  },
+  "mappings": [
+    { "local": "plugins/PLUGIN_NAME", "remote": "plugins/PLUGIN_NAME" },
+    { "local": ".", "remote": "themes/THEME_NAME", "exclude": ["/plugins/"] }
+  ],
+  "exclude": [".claude/", ".cursor/", ".vscode/", ".DS_Store", "node_modules/", "*.map"]
+}

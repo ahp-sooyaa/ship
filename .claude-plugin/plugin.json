@@ -1,0 +1,6 @@
+{
+  "name": "ship",
+  "version": "0.1.0",
+  "description": "Git branch, one-click deploy/pack buttons, a production guard and a deploy pane for the deploy-site and pack-deploy-changes skills",
+  "types": "./types/index.d.ts"
+}
