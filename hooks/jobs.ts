@@ -3,6 +3,8 @@ import type { EngineInterface } from 'claude-code'
 
 import type { JobPhase, JobView } from '../types'
 
+import { cleanOutput } from './parse'
+
 const job = atom({ plugin: 'ship', key: 'job' } as const, null as JobView | null)
 
 const OUTPUT_LIMIT = 20_000
@@ -60,6 +62,8 @@ export async function runJob(
       })
     : null
 
+  // raw keeps escape sequences whole across chunks; output is what is drawn
+  let raw = ''
   let output = ''
   let lastFlush = 0
   let status: JobView['status'] = 'failed'
@@ -75,7 +79,8 @@ export async function runJob(
 
   try {
     for await (const chunk of stream) {
-      output = (output + chunk.text).slice(-OUTPUT_LIMIT)
+      raw = (raw + chunk.text).slice(-OUTPUT_LIMIT)
+      output = cleanOutput(raw)
       const now = await $.clock.now()
       const reached = spec ? markPhases(spec, phases!, output, now) : null
       if (reached) phases = reached
@@ -91,7 +96,7 @@ export async function runJob(
     status = ended.code === 0 ? 'ok' : 'failed'
   } catch (err) {
     status = isStopped ? 'stopped' : 'failed'
-    if (!isStopped) output += `\n${err instanceof Error ? err.message : String(err)}`
+    if (!isStopped) output += cleanOutput(`\n${err instanceof Error ? err.message : String(err)}`)
   } finally {
     current = null
     tick?.cancel()

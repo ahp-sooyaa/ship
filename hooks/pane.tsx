@@ -29,7 +29,7 @@ import {
   unapproveTask,
 } from './flows'
 import { clearJob, failureQuestion, stopJob } from './jobs'
-import { ago, handoffNote, isProduction } from './parse'
+import { ago, cleanOutput, handoffNote, isProduction } from './parse'
 import { packPaths, shareWarnings } from './tasks'
 import { card, checkLine, errorBox, icon, label, link, lookOf, mark, pill, progressBar, steps, warnBox } from './ui'
 import type { Look } from './ui'
@@ -825,7 +825,8 @@ function jobCard($: EngineInterface, ctx: Ctx, j: JobView, title?: string): Rend
 function outputWell($: EngineInterface, ctx: Ctx, j: JobView): RenderElement {
   const { look } = ctx
   const { Box, Text } = look.ui
-  const lines = j.output.replace(/\s+$/, '').split('\n').slice(-OUTPUT_LINES).filter(l => l.trim())
+  // cleaned again here: output saved before the job cleaned it may hold colour codes
+  const lines = cleanOutput(j.output).replace(/\s+$/, '').split('\n').slice(-OUTPUT_LINES).filter(l => l.trim())
   const isError = (l: string) => /error|failed|fatal|^\s*!/i.test(l)
   const well = 'rgba(0, 0, 0, 0.28)'
 

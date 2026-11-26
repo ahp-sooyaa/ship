@@ -294,3 +294,17 @@ export function touchedBetween(before: string, after: string): string[] {
 
   return out
 }
+
+// Script output made safe to draw: terminal colour and cursor sequences
+// (pwsh, npm and heft print them) removed, carriage returns turned into line
+// breaks, and any other control character dropped. Tabs and newlines stay.
+// A sequence cut off at the end of a chunk is dropped too; the rest of it
+// arrives with the next chunk, which is cleaned with the whole output again.
+// eslint-disable-next-line no-control-regex
+const ESCAPES = /\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[@-Z\\-_]|\x9b[0-?]*[ -/]*[@-~]|\x1b(?:\[[0-?]*[ -/]*|\][^\x07\x1b]*)?$/g
+// eslint-disable-next-line no-control-regex
+const CONTROLS = /[\x00-\x08\x0b-\x1f\x7f-\x9f]/g
+
+export function cleanOutput(text: string): string {
+  return text.replace(ESCAPES, '').replace(/\r\n?/g, '\n').replace(CONTROLS, '')
+}

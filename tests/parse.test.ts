@@ -1,6 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import {
+  cleanOutput,
   dayLabel,
   fileSummary,
   groupByDay,
@@ -152,4 +153,16 @@ test('a shell command touched the files new or changed in the after snapshot', (
   const after = 'test.html\t200.5\t600\nother.css\t90.0\t12\ntest3.html\t201.0\t290\n'
   expect(touchedBetween(before, after)).toEqual(['test.html', 'test3.html'])
   expect(touchedBetween(after, after)).toEqual([])
+})
+
+test('script output drops colour codes and control characters before it is drawn', () => {
+  const pwsh = '\x1b[32;1mTitle             : \x1b[0mspfx-genai-portal\r\n\x1b[32;1mDeployed          : \x1b[0mTrue\n'
+  expect(cleanOutput(pwsh)).toBe('Title             : spfx-genai-portal\nDeployed          : True\n')
+  // progress redraws, a terminal title (OSC), bell and backspace
+  expect(cleanOutput('50%\r100%\x1b]0;title\x07 done\x07\x08')).toBe('50%\n100% done')
+  // a sequence cut off at the end of a chunk leaves nothing behind
+  expect(cleanOutput('Uploading \x1b[3')).toBe('Uploading ')
+  expect(cleanOutput('tabs\tand\nnewlines stay')).toBe('tabs\tand\nnewlines stay')
+  // eslint-disable-next-line no-control-regex
+  expect(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/.test(cleanOutput('\x1b[1m\x1b[?25lA\x1bM\x9b2KB\x00'))).toBe(false)
 })
