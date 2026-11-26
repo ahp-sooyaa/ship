@@ -175,6 +175,8 @@ declare module 'claude-code' {
       root: string | null
       branch: string | null
       spfx: string | null
+      /** The folder holding config/package-solution.json: the repo root or a folder one level down. */
+      spfxRoot: string | null
       spfxCheck: SpfxCheck | null
       changed: string[]
       skill: string | null

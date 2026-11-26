@@ -3,7 +3,7 @@ import type { EngineInterface } from 'claude-code'
 
 import type { DeployView, SpfxCheck, TaskBook } from '../types'
 
-import { loadDeploy, readSpfxVersion } from './deploy'
+import { findSpfxRoot, loadDeploy, readSpfxVersion } from './deploy'
 import { branchLabel, readBranch, repoRoot } from './git'
 import { scriptArgv } from './jobs'
 import { parseSppkgInfo } from './parse'
@@ -14,6 +14,7 @@ const branch = atom({ plugin: 'ship', key: 'branch' } as const, null as string |
 const deploy = atom({ plugin: 'ship', key: 'deploy' } as const, null as DeployView | null)
 const root = atom({ plugin: 'ship', key: 'root' } as const, null as string | null)
 const spfx = atom({ plugin: 'ship', key: 'spfx' } as const, null as string | null)
+const spfxRoot = atom({ plugin: 'ship', key: 'spfxRoot' } as const, null as string | null)
 const spfxCheck = atom({ plugin: 'ship', key: 'spfxCheck' } as const, null as SpfxCheck | null)
 const tasks = atom({ plugin: 'ship', key: 'tasks' } as const, null as TaskBook | null)
 
@@ -38,9 +39,11 @@ export async function refreshDeploy($: EngineInterface) {
 export async function refreshAll($: EngineInterface) {
   const dir = await repoRoot($)
   await update($, root, () => dir)
-  const version = dir ? await readSpfxVersion($, dir) : null
+  const spfxDir = dir ? await findSpfxRoot($, dir) : null
+  await update($, spfxRoot, () => spfxDir)
+  const version = spfxDir ? await readSpfxVersion($, spfxDir) : null
   await update($, spfx, () => version)
-  await Promise.all([refreshBranch($), refreshDeploy($), dir && version ? refreshSpfxCheck($, dir) : update($, spfxCheck, () => null)])
+  await Promise.all([refreshBranch($), refreshDeploy($), spfxDir && version ? refreshSpfxCheck($, spfxDir) : update($, spfxCheck, () => null)])
 }
 
 // A new session can start before the host moves it into the project folder

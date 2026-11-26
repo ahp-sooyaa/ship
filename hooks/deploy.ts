@@ -148,3 +148,24 @@ export async function readSpfxVersion($: EngineInterface, root: string): Promise
     return null
   }
 }
+
+// The SPFx project folder: the repository root, or a folder one level down
+// (a repo that keeps its SPFx solution in a subfolder, e.g. spfx-app/).
+export async function findSpfxRoot($: EngineInterface, root: string): Promise<string | null> {
+  if ((await readSpfxVersion($, root)) !== null) return root
+  let entries: { name: string; kind: string }[]
+  try {
+    entries = await $.fs.list(root)
+  } catch {
+    return null
+  }
+  const dirs = entries
+    .filter(e => e.kind === 'dir' && !e.name.startsWith('.') && e.name !== 'node_modules')
+    .map(e => e.name)
+    .sort()
+  for (const name of dirs) {
+    const dir = `${root}/${name}`
+    if ((await readSpfxVersion($, dir)) !== null) return dir
+  }
+  return null
+}

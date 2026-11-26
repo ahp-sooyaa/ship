@@ -27,6 +27,7 @@ import {
 } from './tasks'
 
 const root = atom({ plugin: 'ship', key: 'root' } as const, null as string | null)
+const spfxRoot = atom({ plugin: 'ship', key: 'spfxRoot' } as const, null as string | null)
 const deploy = atom({ plugin: 'ship', key: 'deploy' } as const, null as DeployView | null)
 const live = atom({ plugin: 'ship', key: 'live' } as const, null as LiveDeploy | null)
 const pack = atom({ plugin: 'ship', key: 'pack' } as const, null as PackInfo | null)
@@ -245,7 +246,8 @@ export async function sppkgRequestBump($: EngineInterface, version: string) {
 }
 
 export async function sppkgRelease($: EngineInterface, flags: string[]) {
-  const dir = await read($, root)
+  // the SPFx project may sit in a subfolder of the repository
+  const dir = (await read($, spfxRoot)) ?? (await read($, root))
   if (!dir) return
   await update($, confirm, () => null)
   const key = `${PHASE_KEY}:${dir}`
